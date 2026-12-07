@@ -16,6 +16,15 @@ export const addDays = (iso: string, n: number) => {
 };
 export const dayLabel = (iso: string, opts: Intl.DateTimeFormatOptions = { weekday: "long", day: "numeric", month: "long" }) =>
   new Date(iso + "T12:00:00Z").toLocaleDateString("es-US", { ...opts, timeZone: "UTC" });
+// A chat's day separator, as WhatsApp words it: "HOY", "AYER", or the date.
+export function chatDay(instant: string | number | Date) {
+  const iso = new Intl.DateTimeFormat("en-CA", { timeZone: TZ, year: "numeric", month: "2-digit", day: "2-digit" }).format(new Date(instant));
+  const today = todayISO();
+  if (iso === today) return { key: iso, label: "HOY" };
+  if (iso === addDays(today, -1)) return { key: iso, label: "AYER" };
+  const sameYear = iso.slice(0, 4) === today.slice(0, 4);
+  return { key: iso, label: dayLabel(iso, sameYear ? { day: "numeric", month: "long" } : { day: "numeric", month: "long", year: "numeric" }).toUpperCase() };
+}
 export const shortDate = (instant: string | number | Date) =>
   new Date(instant).toLocaleString("es-US", { timeZone: TZ, dateStyle: "medium", timeStyle: "short" });
 export const clock = (instant: string | number | Date) =>

@@ -40,3 +40,32 @@ export const font = {
   display: "Unbounded_600SemiBold",
   displayMedium: "Unbounded_500Medium",
 } as const;
+
+// The chat screens are the one place the app is light. The list follows Omnicanal's panel (white
+// rows, teal, the channel on the avatar) so each chat shows where it came from; the conversation
+// follows WhatsApp (green bar, beige wallpaper, green and white bubbles).
+export const omni = {
+  bg: "#f8f8fb",
+  card: "#ffffff",
+  border: "#e0e0eb",
+  muted: "#efeff5",
+  text: "#1d2030",
+  subtle: "#70758f",
+  primary: "#0fb3ae",
+  primaryInk: "#0b8d89",
+  primaryTint: "rgba(15,179,174,0.15)",
+} as const;
+
+export const wa = {
+  header: "#008069",
+  wall: "#efeae2",
+  out: "#d9fdd3",
+  in: "#ffffff",
+  text: "#111b21",
+  meta: "#667781",
+  send: "#00a884",
+  line: "#d1d7db",
+  system: "#fff5c4",
+  systemInk: "#54656f",
+  bad: "#ea0038",
+} as const;
