@@ -10,7 +10,10 @@
     "backgroundColor": "#05060a",
     "ios": {
       "supportsTablet": false,
-      "bundleIdentifier": "com.premierlinemotors.app"
+      "bundleIdentifier": "com.premierlinemotors.app",
+      "infoPlist": {
+        "ITSAppUsesNonExemptEncryption": false
+      }
     },
     "android": {
       "package": "com.premierlinemotors.app",
@@ -47,7 +50,16 @@
       "./plugins/with-local-cleartext"
     ],
     "extra": {
-      "apiUrl": ""
-    }
+      "apiUrl": "",
+      "router": {
+        "asyncRoutes": {
+          "web": true
+        }
+      },
+      "eas": {
+        "projectId": "8b9aa941-7083-422b-bfbc-7a2d4ebc2603"
+      }
+    },
+    "owner": "rahimy"
   }
 }
