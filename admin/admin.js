@@ -776,10 +776,19 @@ function usersPage() {
   $("content").innerHTML =
     heading(
       "Equipo y accesos.",
-      "Administración controla precios, publicación, costos y usuarios. Ventas cotiza, reserva y vende; Servicio carga unidades y lleva su agenda. Desde la app móvil también puedes cambiar perfiles y restablecer contraseñas.",
+      "Administración controla precios, publicación, costos y usuarios. Ventas cotiza, reserva y vende; Servicio carga unidades y lleva su agenda. Aquí o en la app móvil cambias nombres y perfiles y restableces contraseñas.",
       `<button class="primary" id="newUser">+ Agregar usuario</button>`,
     ) +
-    `<div class="panel"><div class="table-wrap"><table><thead><tr><th>Nombre</th><th>Usuario</th><th>Rol</th><th>Acceso</th><th>Acciones</th></tr></thead><tbody>${users.map((u) => `<tr><td><strong>${esc(u.name)}</strong></td><td>${esc(u.username)}</td><td>${ROLE_LABELS[u.role] || u.role}</td><td>${u.active ? "Activo" : "Desactivado"}</td><td>${u.id !== user.id ? `<button class="tiny" data-toggle-user="${u.id}">${u.active ? "Desactivar" : "Reactivar"}</button>` : "Tu cuenta"}</td></tr>`).join("")}</tbody></table></div></div>`;
+    `<div class="panel"><div class="table-wrap"><table><thead><tr><th>Nombre</th><th>Usuario</th><th>Rol</th><th>Acceso</th><th>Acciones</th></tr></thead><tbody>${users
+      .map(
+        (u) =>
+          `<tr><td><strong>${esc(u.name)}</strong></td><td>${esc(u.username)}</td><td>${ROLE_LABELS[u.role] || u.role}</td><td>${u.active ? "Activo" : "Desactivado"}</td><td><div class="actions"><button class="tiny" data-edit-user="${u.id}">Editar</button>${
+            u.id !== user.id
+              ? `<button class="tiny" data-reset-user="${u.id}">Contraseña</button><button class="tiny" data-toggle-user="${u.id}">${u.active ? "Desactivar" : "Reactivar"}</button>`
+              : `<button class="tiny" data-page-link="account">Mi contraseña</button>`
+          }</div></td></tr>`,
+      )
+      .join("")}</tbody></table></div></div>`;
   $("newUser").onclick = () => {
     dialog(
       "Agregar usuario",
@@ -809,6 +818,11 @@ function usersPage() {
     };
   };
   $("content").querySelector("tbody").onclick = async (e) => {
+    const edit = e.target.closest("[data-edit-user]");
+    if (edit) return editUser(users.find((u) => u.id === edit.dataset.editUser));
+    const reset = e.target.closest("[data-reset-user]");
+    if (reset) return resetUserPassword(users.find((u) => u.id === reset.dataset.resetUser));
+    if (e.target.closest("[data-page-link]")) return $("nav").querySelector('[data-page="account"]').click();
     const b = e.target.closest("[data-toggle-user]");
     if (!b) return;
     const u = users.find((u) => u.id === b.dataset.toggleUser);
@@ -822,6 +836,74 @@ function usersPage() {
     } catch (err) {
       notify(err.message, true);
     }
+  };
+}
+// Name and profile of a team member. Nobody changes their own profile (the server refuses it too).
+function editUser(u) {
+  const self = u.id === user.id;
+  dialog(
+    `Editar a ${u.name}`,
+    `<form id="editUserForm"><div class="form-grid">${field("Nombre *", "name", u.name, "text", 'required maxlength="100"')}${select(
+      "Perfil",
+      "role",
+      [
+        ["sales", "Ventas"],
+        ["service", "Servicio"],
+        ["admin", "Administración"],
+      ],
+      u.role,
+      self ? "disabled" : "",
+    )}</div><p class="help">${self ? "No puedes cambiar tu propio perfil." : `Usuario: ${esc(u.username)}. El cambio de perfil se aplica de inmediato.`}</p><p class="error" role="alert"></p><button type="submit" class="primary">Guardar</button></form>`,
+  );
+  $("editUserForm").onsubmit = (e) => {
+    e.preventDefault();
+    const form = e.currentTarget;
+    busy(form, async () => {
+      const body = { name: form.elements.namedItem("name").value.trim(), role: self ? u.role : form.elements.role.value };
+      await api(`/api/admin/users/${u.id}`, { method: "PUT", body });
+      if (self) {
+        user.name = body.name;
+        $("userLabel").textContent = `${user.name} · ${ROLE_LABELS[user.role] || user.role}`;
+      }
+      $("editor").close();
+      notify("Usuario actualizado.");
+      renderPage();
+    });
+  };
+}
+// A random password like the app's (no look-alike characters, in groups of four), drawn without bias.
+function strongPassword() {
+  const chars = "ABCDEFGHJKLMNPQRSTUVWXYZabcdefghijkmnpqrstuvwxyz23456789";
+  let out = "";
+  while (out.length < 16)
+    for (const b of crypto.getRandomValues(new Uint8Array(32)))
+      if (b < 224 && out.length < 16) out += chars[b % chars.length];
+  return out.replace(/(.{4})(?!$)/g, "$1-");
+}
+// A new password for someone who forgot theirs. It is shown so it can be shared, and copied.
+function resetUserPassword(u) {
+  dialog(
+    `Contraseña de ${u.name}`,
+    `<form id="resetUserForm"><div class="form-grid"><label class="wide">Nueva contraseña *<input name="password" type="text" value="${strongPassword()}" required minlength="12" maxlength="128" autocomplete="off" spellcheck="false"></label></div><p class="help">Cierra sus sesiones abiertas. Compártela por un canal privado; puede cambiarla luego desde Mi cuenta.</p><p class="error" role="alert"></p><div class="actions"><button type="button" class="secondary" id="otherPassword">Generar otra</button><button type="submit" class="primary">Restablecer contraseña</button></div></form>`,
+  );
+  const form = $("resetUserForm");
+  $("otherPassword").onclick = () => (form.elements.password.value = strongPassword());
+  form.onsubmit = (e) => {
+    e.preventDefault();
+    busy(form, async () => {
+      const password = form.elements.password.value;
+      await api(`/api/admin/users/${u.id}/password`, { method: "POST", body: { password } });
+      const copied = await navigator.clipboard?.writeText(password).then(() => true, () => false);
+      if (copied) {
+        $("editor").close();
+        notify("Contraseña restablecida y copiada. Sus sesiones se cerraron.");
+        return;
+      }
+      // Without the clipboard the dialog stays open, so the password can still be copied by hand.
+      form.elements.password.readOnly = true;
+      form.querySelector(".actions").remove();
+      form.querySelector(".help").textContent = "Contraseña restablecida y sus sesiones cerradas. Cópiala antes de cerrar esta ventana.";
+    });
   };
 }
 function accountPage() {
