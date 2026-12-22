@@ -63,7 +63,7 @@ async function main() {
     // mismo que ya usa la atención por chat. La conducta propia del correo
     // (saludo, despedida, sin asunto ni firma) la pone EMAIL_CONDUCT en el core.
     systemPrompt: null,
-    model: "gpt-5-mini",
+    model: "gpt-6.1-terra",
     channels: ["email"],
     escalateToGroupId: model?.escalateToGroupId ?? null,
     escalateToAgentId: model?.escalateToAgentId ?? null,

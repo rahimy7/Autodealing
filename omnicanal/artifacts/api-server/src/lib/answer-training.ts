@@ -1,3 +1,4 @@
+import { DEFAULT_MODEL, resolveModel } from "./openai-models";
 import { and, asc, desc, eq, gte, inArray, isNotNull, lt, sql } from "drizzle-orm";
 import {
   db,
@@ -217,7 +218,7 @@ export async function detectChatQuestions(days = 30): Promise<{ added: number; f
       ? `Estas ya están en la lista; no las repitas ni devuelvas otras equivalentes: ${existing.map((e) => `«${e.question}»`).join(" ")}`
       : "");
   const completion = await client.chat.completions.create({
-    model: "gpt-5-mini",
+    model: DEFAULT_MODEL,
     max_completion_tokens: 16_000,
     messages: [
       { role: "system", content: system },
@@ -357,7 +358,7 @@ async function askAgent(
   }
 
   const completion = await client.chat.completions.create({
-    model: ctx.agent.model || "gpt-5-mini",
+    model: resolveModel(ctx.agent.model),
     max_completion_tokens: 8192,
     messages,
   });
@@ -487,7 +488,7 @@ export async function draftInstruction(input: { question: string; indications: s
   ].join("\n");
   try {
     const completion = await client.chat.completions.create({
-      model: "gpt-5-mini",
+      model: DEFAULT_MODEL,
       max_completion_tokens: 4096,
       messages: [
         { role: "system", content: system },

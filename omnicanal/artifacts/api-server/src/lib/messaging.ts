@@ -1,3 +1,4 @@
+import { resolveModel } from "./openai-models";
 import { metaProfilePatch } from "./meta-contact-profile";
 import { eq, ne, and, or, desc, gt, gte, lt, inArray, isNull, sql } from "drizzle-orm";
 import {
@@ -1114,7 +1115,7 @@ async function runVirtualAgentReply(
   else if (courtesy) chatMessages.push({ role: "system", content: courtesyInstruction() });
 
   const completion = await client.chat.completions.create({
-    model: agent.model || "gpt-5-mini",
+    model: resolveModel(agent.model),
     max_completion_tokens: 8192,
     messages: chatMessages,
   });

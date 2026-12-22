@@ -138,7 +138,7 @@ Configuración:
 
 - `AI_INTEGRATIONS_OPENAI_API_KEY`: la misma clave de OpenAI de Omnicanal. Sin ella, Leo funciona sin IA.
 - `MASCOT_AI=off` apaga la IA de Leo aunque haya clave.
-- `MASCOT_AI_MODEL`: por defecto `gpt-5-mini`, como los agentes de Omnicanal.
+- `MASCOT_AI_MODEL`: por defecto `gpt-6.1-terra`, como los agentes de Omnicanal.
 - `MASCOT_AI_DAILY_LIMIT`: máximo de respuestas con IA por día (hora de Nueva York), por defecto 500. Acota el costo. Pasado el límite, Leo sigue respondiendo sin IA.
 
 ## Integración con Omnicanal

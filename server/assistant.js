@@ -6,6 +6,10 @@ import express from "express";
 import { rateLimit } from "express-rate-limit";
 import { InputError, text } from "./domain.js";
 
+// OpenAI shut these down on 2026-12-11; a MASCOT_AI_MODEL still naming one gets the default.
+const DEFAULT_MODEL = "gpt-6.1-terra";
+const RETIRED_MODELS = /^gpt-5(-mini|-nano)?(-2025-08-07)?$/;
+
 export const ACTIONS = ["inventory", "testdrive", "finance", "trade", "contact", "call", "directions"];
 const MAX_TURNS = 12;
 const MAX_CHARS = 600;
@@ -18,7 +22,7 @@ export function assistantConfig(env = process.env) {
   return {
     key,
     baseURL: (env.AI_INTEGRATIONS_OPENAI_BASE_URL || "https://api.openai.com/v1").replace(/\/+$/, ""),
-    model: env.MASCOT_AI_MODEL || "gpt-5-mini",
+    model: !env.MASCOT_AI_MODEL || RETIRED_MODELS.test(env.MASCOT_AI_MODEL) ? DEFAULT_MODEL : env.MASCOT_AI_MODEL,
     dailyLimit: Number.isInteger(limit) && limit >= 0 ? limit : 500,
   };
 }
@@ -119,8 +123,9 @@ export async function askModel(config, messages, fetchImpl = fetch) {
     response_format: { type: "json_object" },
     max_completion_tokens: 1500,
   };
-  // The GPT-5 and o families reason before answering; for a chat bubble, as little as possible.
-  if (/^(gpt-5|o\d)/.test(config.model)) body.reasoning_effort = "minimal";
+  // These families reason before answering; for a chat bubble, as little as possible.
+  if (/^gpt-(5\.|[6-9])/.test(config.model)) body.reasoning_effort = "none";
+  else if (/^o\d/.test(config.model)) body.reasoning_effort = "low";
   const res = await fetchImpl(`${config.baseURL}/chat/completions`, {
     method: "POST",
     headers: { "Content-Type": "application/json", Authorization: `Bearer ${config.key}` },

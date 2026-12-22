@@ -11,6 +11,7 @@
 //   · ACCIONANDO    — hubo que hacer algo (reponer, devolver, aplicar el descuento).
 //
 // Y una tercera, honesta: `rejected`, lo que se atendió y no procedía.
+import { DEFAULT_MODEL } from "./openai-models";
 import { and, desc, eq, inArray, or } from "drizzle-orm";
 import {
   db,
@@ -613,7 +614,7 @@ El precio, las cuentas, los envíos y las políticas salen SOLO de lo que tienes
 
   try {
     const completion = await client.chat.completions.create({
-      model: "gpt-5-mini",
+      model: DEFAULT_MODEL,
       max_completion_tokens: 8192,
       messages: [
         { role: "system", content: `${systemPrompt}\n\n${instructions}` },

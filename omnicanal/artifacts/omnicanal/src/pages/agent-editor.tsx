@@ -226,7 +226,7 @@ export default function AgentEditorPage() {
   const [password, setPassword] = useState("");
   const [channels, setChannels] = useState<string[]>(["whatsapp"]);
   const [profileType, setProfileType] = useState("general");
-  const [model, setModel] = useState("gpt-5-mini");
+  const [model, setModel] = useState("gpt-6.1-terra");
   const [systemPrompt, setSystemPrompt] = useState("");
   const [escalateTo, setEscalateTo] = useState("none");
   const [brief, setBrief] = useState("");
@@ -251,7 +251,9 @@ export default function AgentEditorPage() {
     setEmail(agent.email ?? "");
     setChannels(agent.channels ?? []);
     setProfileType(agent.profileType ?? "general");
-    setModel(agent.model ?? "gpt-5-mini");
+    // Los modelos que OpenAI apagó siguen guardados en agentes viejos; el servidor ya
+    // contesta con el de por defecto, y aquí se muestra ese.
+    setModel(!agent.model || /^gpt-5(-mini|-nano)?$/.test(agent.model) ? "gpt-6.1-terra" : agent.model);
     setSystemPrompt(agent.systemPrompt ?? "");
     setEscalateTo(
       agent.escalateToGroupId != null
@@ -432,8 +434,8 @@ export default function AgentEditorPage() {
               <Select value={model} onValueChange={setModel}>
                 <SelectTrigger data-testid="select-agent-model"><SelectValue /></SelectTrigger>
                 <SelectContent>
-                  <SelectItem value="gpt-5-nano">gpt-5-nano · rápido y económico</SelectItem>
-                  <SelectItem value="gpt-5-mini">gpt-5-mini · balance (recomendado)</SelectItem>
+                  <SelectItem value="gpt-6-luna">gpt-6-luna · rápido y económico</SelectItem>
+                  <SelectItem value="gpt-6.1-terra">gpt-6.1-terra · balance (recomendado)</SelectItem>
                   <SelectItem value="gpt-5.4">gpt-5.4 · máxima calidad</SelectItem>
                 </SelectContent>
               </Select>

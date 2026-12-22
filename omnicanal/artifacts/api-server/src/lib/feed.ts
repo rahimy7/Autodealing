@@ -1,3 +1,4 @@
+import { DEFAULT_MODEL } from "./openai-models";
 import { metaProfilePatch } from "./meta-contact-profile";
 import { and, desc, eq } from "drizzle-orm";
 import {
@@ -243,7 +244,7 @@ async function generateReplyText(thread: FeedThread, log: Log): Promise<string |
 
   try {
     const completion = await client.chat.completions.create({
-      model: "gpt-5-mini",
+      model: DEFAULT_MODEL,
       max_completion_tokens: 512,
       messages: [
         { role: "system", content: `${systemPrompt}\n\n${commentContext}` },

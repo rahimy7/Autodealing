@@ -1,3 +1,4 @@
+import { DEFAULT_MODEL } from "../lib/openai-models";
 import { Router, type IRouter } from "express";
 import { eq } from "drizzle-orm";
 import {
@@ -180,7 +181,7 @@ router.post("/agents", requireView("agents", "admin"), async (req, res): Promise
       role: isVirtual ? "agent" : (parsed.data.role ?? "agent"),
       profileType: parsed.data.profileType ?? null,
       systemPrompt: parsed.data.systemPrompt ?? null,
-      model: parsed.data.model ?? (isVirtual ? "gpt-5-mini" : null),
+      model: parsed.data.model ?? (isVirtual ? DEFAULT_MODEL : null),
       escalateToAgentId: parsed.data.escalateToAgentId ?? null,
       escalateToGroupId: parsed.data.escalateToGroupId ?? null,
       isActive: true,

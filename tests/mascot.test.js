@@ -102,7 +102,7 @@ test("the AI is on only with a key, and MASCOT_AI=off turns it off", () => {
   assert.deepEqual(assistantConfig({ AI_INTEGRATIONS_OPENAI_API_KEY: "k", AI_INTEGRATIONS_OPENAI_BASE_URL: "https://proxy.example/v1/" }), {
     key: "k",
     baseURL: "https://proxy.example/v1",
-    model: "gpt-5-mini",
+    model: "gpt-6.1-terra",
     dailyLimit: 500,
   });
   assert.equal(assistantConfig({ AI_INTEGRATIONS_OPENAI_API_KEY: "k", MASCOT_AI_DAILY_LIMIT: "0" }).dailyLimit, 0);
@@ -185,7 +185,7 @@ test("Leo asks the model with the stock and returns a clean answer, within the d
     calls.push({ url, init, body: JSON.parse(init.body) });
     return Response.json({ choices: [{ message: { content: '{"reply":"La RAV4 2021 es ideal.","vehicles":["rav4","x"],"actions":["finance"]}' } }] });
   };
-  const s = await serve({ query: fakeQuery, fetchImpl, config: { key: "secret", baseURL: "https://ai.example/v1", model: "gpt-5-mini", dailyLimit: 2 } });
+  const s = await serve({ query: fakeQuery, fetchImpl, config: { key: "secret", baseURL: "https://ai.example/v1", model: "gpt-6.1-terra", dailyLimit: 2 } });
   try {
     const r = await s.ask(question);
     assert.equal(r.status, 200);
@@ -193,7 +193,7 @@ test("Leo asks the model with the stock and returns a clean answer, within the d
     const { url, init, body } = calls[0];
     assert.equal(url, "https://ai.example/v1/chat/completions");
     assert.equal(init.headers.Authorization, "Bearer secret");
-    assert.equal(body.reasoning_effort, "minimal");
+    assert.equal(body.reasoning_effort, "none");
     assert.deepEqual(body.response_format, { type: "json_object" });
     assert.equal(body.messages[0].role, "system");
     assert.match(body.messages[0].content, /id=rav4/);

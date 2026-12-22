@@ -1,3 +1,4 @@
+import { DEFAULT_MODEL } from "./openai-models";
 import crypto from "node:crypto";
 import { and, asc, desc, eq, inArray, isNotNull, lt, ne, or, sql } from "drizzle-orm";
 import {
@@ -720,7 +721,7 @@ export async function createAiDraft(threadId: number, log: Log): Promise<DraftOu
   let raw: string | null = null;
   try {
     const completion = await client.chat.completions.create({
-      model: "gpt-5-mini",
+      model: DEFAULT_MODEL,
       // Como en el chat: con 4096 el razonamiento a veces se come todo el presupuesto
       // y la IA no devuelve texto.
       max_completion_tokens: 8192,

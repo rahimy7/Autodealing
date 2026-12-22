@@ -1,3 +1,4 @@
+import { DEFAULT_MODEL, resolveModel } from "./openai-models";
 import OpenAI, { toFile } from "openai";
 import { formatDateTime as formatWhen } from "./time";
 import { MAX_BUTTON_LABEL, MAX_INTERACTIVE_BUTTONS } from "./meta";
@@ -82,7 +83,7 @@ export async function extractContactInfo(text: string): Promise<ExtractedContact
 
   try {
     const completion = await client.chat.completions.create({
-      model: "gpt-5-mini",
+      model: DEFAULT_MODEL,
       max_completion_tokens: 2048,
       messages: [
         { role: "system", content: system },
@@ -137,7 +138,7 @@ export async function extractContextAndProfile(historyText: string): Promise<Con
 
   try {
     const completion = await client.chat.completions.create({
-      model: "gpt-5-mini",
+      model: DEFAULT_MODEL,
       max_completion_tokens: 3000,
       messages: [
         { role: "system", content: system },
@@ -208,7 +209,7 @@ export async function classifyIntent(opts: {
 
   try {
     const completion = await client.chat.completions.create({
-      model: "gpt-5-mini",
+      model: DEFAULT_MODEL,
       max_completion_tokens: 512,
       messages: [
         { role: "system", content: system },
@@ -250,7 +251,7 @@ export async function isConversationContinuation(opts: {
 
   try {
     const completion = await client.chat.completions.create({
-      model: "gpt-5-mini",
+      model: DEFAULT_MODEL,
       max_completion_tokens: 512,
       messages: [
         { role: "system", content: system },
@@ -324,7 +325,7 @@ export async function analyzeClosedSession(opts: {
 
   try {
     const completion = await client.chat.completions.create({
-      model: "gpt-5-mini",
+      model: DEFAULT_MODEL,
       max_completion_tokens: 3000,
       messages: [
         { role: "system", content: system },
@@ -360,7 +361,7 @@ export async function composeFollowupMessage(opts: {
   if (!client) return null;
   try {
     const completion = await client.chat.completions.create({
-      model: opts.model || "gpt-5-mini",
+      model: resolveModel(opts.model),
       // Mismo techo que la respuesta del chat: con la base de conocimiento completa
       // el modelo razona 2–3.5k tokens y con 4096 a veces no le quedaba para el texto.
       max_completion_tokens: 8192,
@@ -407,7 +408,7 @@ export async function pendingReplyNeed(transcriptTail: string): Promise<PendingR
     "'nada' si no hace falta escribirle (un 'ok', un emoji suelto, una despedida que cierra el tema).";
   try {
     const completion = await client.chat.completions.create({
-      model: "gpt-5-mini",
+      model: DEFAULT_MODEL,
       max_completion_tokens: 512,
       messages: [
         { role: "system", content: system },
@@ -436,7 +437,7 @@ export async function classifyTurnSituation(transcriptTail: string): Promise<Pen
     "'nada' si solo acusa recibo (un 'ok', 'listo', un emoji) o vuelve a agradecer, y nuestro último mensaje ya fue una despedida o un cierre cortés ('¡Con gusto!', '¡A la orden!'): contestarle otra vez sería escribir de más.";
   try {
     const completion = await client.chat.completions.create({
-      model: "gpt-5-mini",
+      model: DEFAULT_MODEL,
       max_completion_tokens: 512,
       messages: [
         { role: "system", content: system },
@@ -518,7 +519,7 @@ export async function reviewAgentReply(opts: {
     `Lecciones que ya existen:\n${opts.lessons.map((l) => `- id ${l.id}: ${l.lesson}`).join("\n") || "(ninguna)"}`;
   try {
     const completion = await client.chat.completions.create({
-      model: "gpt-5-mini",
+      model: DEFAULT_MODEL,
       max_completion_tokens: 2048,
       messages: [
         { role: "system", content: system },
@@ -980,7 +981,7 @@ export async function generateAgentPrompt(opts: {
 
   try {
     const completion = await client.chat.completions.create({
-      model: opts.model || "gpt-5-mini",
+      model: resolveModel(opts.model),
       max_completion_tokens: 2048,
       messages: [
         { role: "system", content: system },
@@ -1014,7 +1015,7 @@ export async function generateCapabilityDescription(opts: {
   const user = [`Capacidad: ${opts.name}.`, opts.brief ? `Contexto: ${opts.brief}` : ""].filter(Boolean).join("\n");
   try {
     const completion = await client.chat.completions.create({
-      model: "gpt-5-mini",
+      model: DEFAULT_MODEL,
       max_completion_tokens: 2048,
       messages: [
         { role: "system", content: system },
@@ -1068,7 +1069,7 @@ export async function generateKnowledgeQuestion(opts: {
 
   try {
     const completion = await client.chat.completions.create({
-      model: "gpt-5-mini",
+      model: DEFAULT_MODEL,
       max_completion_tokens: 2048,
       messages: [
         { role: "system", content: system },
@@ -1314,7 +1315,7 @@ export async function extractOrderDetails(
 
   try {
     const completion = await client.chat.completions.create({
-      model: "gpt-5-mini",
+      model: DEFAULT_MODEL,
       max_completion_tokens: 2048,
       messages: [
         { role: "system", content: system },
@@ -1408,7 +1409,7 @@ export async function detectCustomerCase(text: string, context?: string | null):
 
   try {
     const completion = await client.chat.completions.create({
-      model: "gpt-5-mini",
+      model: DEFAULT_MODEL,
       max_completion_tokens: 2048,
       messages: [
         { role: "system", content: system },
