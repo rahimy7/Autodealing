@@ -1099,7 +1099,7 @@ function countUp(el) {
   requestAnimationFrame(step);
 }
 
-// ============================================================ reveals, nav, cursor, magnetic
+// ============================================================ reveals, nav, magnetic
 let revealIO;
 function observeReveals(scope) {
   revealIO = revealIO || new IntersectionObserver((entries) => {
@@ -1162,28 +1162,6 @@ function bindNav() {
   new IntersectionObserver(([en]) => { if (en.isIntersecting) preloadSpin(); }, { rootMargin: '900px 0px' }).observe($('#spotlight'));
 }
 
-function bindCursor() {
-  if (!finePointer || reducedMotion) return;
-  const cur = $('.cursor');
-  const dot = $('.cursor-dot'), ring = $('.cursor-ring');
-  let x = innerWidth / 2, y = innerHeight / 2, rx = x, ry = y;
-  addEventListener('pointermove', (e) => {
-    x = e.clientX; y = e.clientY;
-    cur.classList.add('on');
-    const tgt = e.target;
-    cur.classList.toggle('is-hover', !!tgt.closest('a, button, [data-open], select, label, #mImg:not([hidden])'));
-    cur.classList.toggle('is-drag', !!tgt.closest('#heroCanvas, #spinCanvas, #mCanvas'));
-  }, { passive: true });
-  document.addEventListener('pointerleave', () => cur.classList.remove('on'));
-  const loop = () => {
-    rx += (x - rx) * 0.18; ry += (y - ry) * 0.18;
-    dot.style.transform = `translate(${x}px, ${y}px)`;
-    ring.style.transform = `translate(${rx}px, ${ry}px)`;
-    requestAnimationFrame(loop);
-  };
-  loop();
-}
-
 function bindMagnetic() {
   if (!finePointer || reducedMotion) return;
   $$('.magnetic').forEach((el) => {
@@ -1214,7 +1192,6 @@ function boot() {
   bindConfigurator();
   bindNav();
   bindSpin();
-  bindCursor();
   bindMagnetic();
   initLoader();
   applyI18n();
