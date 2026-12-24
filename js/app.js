@@ -23,7 +23,15 @@ const state = {
   paint: 0,
 };
 
-const byId = Object.fromEntries([...SHOWCASE, ...INVENTORY].map((v) => [v.id, v]));
+// The unit on display, as it is in the inventory (undefined once sold or withdrawn).
+const display = (id) => SHOWCASE.find((s) => s.id === id);
+const displayUnit = (id) => INVENTORY.find((v) => v.stock === display(id)?.stock);
+function openDisplay(id, from) {
+  const v = displayUnit(id);
+  if (v) openVehicle(v.id, from);
+  else $('#inventory').scrollIntoView({ behavior: reducedMotion ? 'auto' : 'smooth' });
+}
+const byId = Object.fromEntries(INVENTORY.map((v) => [v.id, v]));
 const t = (key, vars) => {
   let s = STRINGS[state.lang][key] ?? STRINGS.en[key] ?? key;
   if(typeof s==='string') s=s.replace(/Premier Line Motors|Premier/g,match=>match==='Premier'?DEALER.name.split(' ')[0]:DEALER.name);
@@ -618,9 +626,7 @@ async function submitLead(e) {
   if (!v || !validLead(form)) return;
   const body = Object.fromEntries(new FormData(form));
   body.kind = leadKind;
-  // Concept cars in the 3D showroom are not in the managed inventory: name them in the message.
-  if (v.live) body.vehicle = v.id;
-  else body.msg = [`${title(v)} (#${v.stock})`, body.msg].filter(Boolean).join('\n');
+  body.vehicle = v.id;
   const btn = $('button[type=submit]', form);
   btn.disabled = true;
   try {
@@ -864,14 +870,16 @@ let hero = null, heroLoading = null, heroVisible = true;
 
 function renderConfigurator(rebuildPaint = true) {
   const m = SHOWROOM[state.hero];
-  const v = byId[m.id];
+  const v = display(m.id);
+  $('#modelTabs').hidden = SHOWROOM.length < 2;
+  $('.configurator').classList.toggle('is-single', SHOWROOM.length < 2);
   $('#modelTabs').innerHTML = SHOWROOM.map((s, i) => `<button type="button" role="tab" aria-selected="${i === state.hero}" data-model="${i}">${s.label}</button>`).join('');
   $('#cfgMake').textContent = `${v.year} ${v.make}`;
   $('#cfgName').textContent = v.model;
-  $('#cfgPrice').textContent = usd(v.price);
+  $('#cfgPrice').textContent = t('hero.display');
   $('#cfgStats').innerHTML = m.stats.map((s) => {
     const label = t('stat.' + s.k);
-    const val = s.k === 'hp' ? `${s.v} hp` : s.k === 'zero60' ? `${s.v} s` : s.k === 'top' ? `${s.v} mph` : s.k === 'range' ? `${s.v} mi` : `${num(s.v)} lb`;
+    const val = s.k === 'hp' ? `${s.v} hp` : s.k === 'zero60' ? `${s.v} s` : s.k === 'top' ? `${s.v} mph` : s.k === 'range' ? `${s.v} mi` : s.k === 'gears' ? `${s.v}` : `${num(s.v)} lb`;
     const w = s.inverse ? (1 - s.v / s.max) * 100 + 18 : (s.v / s.max) * 100;
     return `<div class="cfg-stat"><span>${label}</span><b>${val}</b><span class="bar"><i style="--w:${Math.min(100, w)}%"></i></span></div>`;
   }).join('');
@@ -886,7 +894,7 @@ function renderConfigurator(rebuildPaint = true) {
 function heroConfig() {
   const m = SHOWROOM[state.hero];
   const p = m.paints[state.paint];
-  return { ...byId[m.id].config, color: p.color, finish: p.finish || 'gloss', metalness: p.metalness };
+  return { ...display(m.id).config, color: p.color, finish: p.finish || 'gloss', metalness: p.metalness };
 }
 
 function bindConfigurator() {
@@ -906,7 +914,8 @@ function bindConfigurator() {
     const p = SHOWROOM[state.hero].paints[state.paint];
     hero?.setPaint(p.color, p.finish || 'gloss', p.metalness);
   });
-  $('#cfgDetails').addEventListener('click', (e) => openVehicle(SHOWROOM[state.hero].id, e.currentTarget));
+  $('#cfgDetails').addEventListener('click', (e) => openDisplay(SHOWROOM[state.hero].id, e.currentTarget));
+  $('#spotOpen').addEventListener('click', (e) => openDisplay(SPOTLIGHT.id, e.currentTarget));
 }
 
 function startHero() {

@@ -117,7 +117,7 @@
               <span class="line"><span data-i18n="hero.t1">Drive the</span></span>
               <span class="line"><span class="grad" data-i18n="hero.t2">Extraordinary</span></span>
             </h1>
-            <p class="hero-lead reveal-hero" data-i18n="hero.lead">Hand-picked performance, luxury and electric vehicles. Every one inspected, certified and ready for you. Spin it, paint it, then come drive it.</p>
+            <p class="hero-lead reveal-hero" data-i18n="hero.lead">Hand-picked performance, luxury and electric vehicles. Every one inspected, certified and ready for you. Spin it, then come drive it.</p>
             <div class="hero-ctas reveal-hero">
               <a class="btn btn-primary magnetic" href="#inventory"><span data-i18n="cta.explore">Explore Inventory</span><svg class="i"><use href="#i-arrow"/></svg></a>
               <a class="btn btn-ghost magnetic" href="#visit"><span data-i18n="cta.testdrive">Book a Test Drive</span></a>
@@ -132,16 +132,16 @@
         <aside class="configurator glass reveal-hero" aria-label="3D configurator">
           <div class="model-tabs" role="tablist" id="modelTabs"></div>
           <div class="cfg-id">
-            <p class="cfg-make" id="cfgMake">Valtor</p>
-            <h2 class="cfg-name" id="cfgName">GT Coupe</h2>
+            <p class="cfg-make" id="cfgMake">2020 Jeep</p>
+            <h2 class="cfg-name" id="cfgName">Grand Cherokee</h2>
           </div>
           <div class="cfg-stats" id="cfgStats"></div>
           <div class="cfg-paint">
-            <p><span data-i18n="hero.paint">Paint</span> · <b id="paintName">Inferno Red</b></p>
+            <p><span data-i18n="hero.paint">Paint</span> · <b id="paintName">Slate Blue</b></p>
             <div class="swatches" id="swatches" role="radiogroup" aria-label="Paint color"></div>
           </div>
           <div class="cfg-buy">
-            <div class="cfg-price"><small data-i18n="hero.from">Price</small><strong id="cfgPrice">$68,900</strong></div>
+            <div class="cfg-price"><small data-i18n="hero.from">Showroom</small><strong id="cfgPrice">On display</strong></div>
             <button type="button" class="btn btn-primary" id="cfgDetails"><span data-i18n="hero.view">View this vehicle</span><svg class="i"><use href="#i-arrow"/></svg></button>
           </div>
         </aside>
@@ -175,7 +175,7 @@
             </ul>
           </div>
           <div class="hc-visual">
-            <img src="img/hero-classic.webp" alt="Valtor GT Coupe in Inferno Red" width="1800" height="1000" fetchpriority="high">
+            <img src="img/hero-classic.webp" alt="2020 Jeep Grand Cherokee Limited 4x4 in blue" width="1800" height="1000" fetchpriority="high">
           </div>
         </div>
       </div>
@@ -259,27 +259,26 @@
     </section>
 
     <!-- ============ SPOTLIGHT (scroll-driven 360°) ============ -->
-    <section class="spotlight" id="spotlight" aria-label="Vehicle of the month">
+    <section class="spotlight" id="spotlight" aria-label="Vehicle on display">
       <div class="spot-sticky">
-        <div class="spot-bg" aria-hidden="true"><span>SPECTRE</span></div>
+        <div class="spot-bg" aria-hidden="true"><span>CHEROKEE</span></div>
         <div class="container spot-grid">
           <div class="spot-copy reveal">
-            <p class="eyebrow" data-i18n="spot.eyebrow">Vehicle of the month</p>
-            <h2 class="spot-title">Valtor <span class="grad">Spectre</span></h2>
-            <p class="spot-lead" data-i18n="spot.lead">Mid-engine. 789 combined horsepower. An active rear wing that reads the road. Walk around it — scroll or drag.</p>
+            <p class="eyebrow" data-i18n="spot.eyebrow">On display</p>
+            <h2 class="spot-title">Grand <span class="grad">Cherokee</span></h2>
+            <p class="spot-lead" data-i18n="spot.lead">2020 Limited 4x4 in blue, with panoramic roof and leather seats. Modelled in 3D from the unit on our lot. Walk around it — scroll or drag.</p>
             <ul class="spot-specs">
-              <li><strong data-count="789">789</strong><span data-i18n="spot.s1">hp hybrid V8</span></li>
-              <li><strong data-count="2.7" data-decimals="1">2.7</strong><span data-i18n="spot.s2">sec 0–60 mph</span></li>
-              <li><strong data-count="211">211</strong><span data-i18n="spot.s3">mph top speed</span></li>
+              <li><strong data-count="295">295</strong><span data-i18n="spot.s1">hp</span></li>
+              <li><strong data-count="3.6" data-decimals="1">3.6</strong><span data-i18n="spot.s2">liter V6</span></li>
+              <li><strong data-count="6200">6200</strong><span data-i18n="spot.s3">lb max towing</span></li>
             </ul>
             <div class="spot-actions">
-              <button type="button" class="btn btn-primary magnetic" data-open="valtor-spectre"><span data-i18n="spot.cta">Reserve yours</span><svg class="i"><use href="#i-arrow"/></svg></button>
-              <span class="spot-price">$189,000</span>
+              <button type="button" class="btn btn-primary magnetic" id="spotOpen"><span data-i18n="spot.cta">See photos and details</span><svg class="i"><use href="#i-arrow"/></svg></button>
             </div>
           </div>
           <div class="spot-visual">
             <div class="spot-halo" aria-hidden="true"></div>
-            <canvas id="spinCanvas" width="1400" height="820" aria-label="Valtor Spectre 360° view"></canvas>
+            <canvas id="spinCanvas" width="1400" height="820" aria-label="Jeep Grand Cherokee 360° view"></canvas>
             <div class="spot-dial" aria-hidden="true"><span id="spinDeg">0°</span><i id="spinBar"></i></div>
           </div>
         </div>
@@ -385,33 +384,6 @@
           <article class="feature card reveal"><span class="f-icon"><svg class="i"><use href="#i-tag"/></svg></span><h3 data-i18n="why.f2t">One honest price</h3><p data-i18n="why.f2">The price you see online is the price you pay. No add-ons, no games.</p></article>
           <article class="feature card reveal"><span class="f-icon"><svg class="i"><use href="#i-truck"/></svg></span><h3 data-i18n="why.f3t">Delivered to your door</h3><p data-i18n="why.f3">Buy online, sign digitally and get your car delivered anywhere in New Jersey.</p></article>
           <article class="feature card reveal"><span class="f-icon"><svg class="i"><use href="#i-wrench"/></svg></span><h3 data-i18n="why.f4t">Factory-trained service</h3><p data-i18n="why.f4">Loaner cars, Saturday hours and technicians certified on every brand we sell.</p></article>
-        </div>
-      </div>
-    </section>
-
-    <!-- ============ REVIEWS (replace with real customer reviews) ============ -->
-    <section class="section reviews" id="reviews">
-      <div class="container">
-        <header class="section-head reveal">
-          <p class="eyebrow" data-i18n="rev.eyebrow">Driver stories</p>
-          <h2 class="section-title" data-i18n="rev.title">What our customers say.</h2>
-        </header>
-        <div class="review-grid">
-          <figure class="review card reveal">
-            <div class="stars" aria-label="5 out of 5">★★★★★</div>
-            <blockquote data-i18n="rev.r1">They had the exact truck I wanted, the price online matched the paperwork and I was out in under two hours.</blockquote>
-            <figcaption><span class="avatar">MR</span><span><b>Marcus R.</b><small>Kestrel Summit 4x4</small></span></figcaption>
-          </figure>
-          <figure class="review card reveal">
-            <div class="stars" aria-label="5 out of 5">★★★★★</div>
-            <blockquote data-i18n="rev.r2">First EV for our family. They walked us through charging, incentives and even set up the wall charger.</blockquote>
-            <figcaption><span class="avatar">AL</span><span><b>Ana &amp; Luis G.</b><small>Lumen Aero</small></span></figcaption>
-          </figure>
-          <figure class="review card reveal">
-            <div class="stars" aria-label="5 out of 5">★★★★★</div>
-            <blockquote data-i18n="rev.r3">Traded my coupe and financed the Regent the same afternoon. Easiest car purchase I have ever made.</blockquote>
-            <figcaption><span class="avatar">JT</span><span><b>Jordan T.</b><small>Halden Regent</small></span></figcaption>
-          </figure>
         </div>
       </div>
     </section>

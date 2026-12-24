@@ -14,7 +14,7 @@
 </head>
 <body>
 <h3>Novara Motors · generating vehicle photography</h3>
-<p>Requires <code>python3 tools/devserver.py</code> (it saves files into <code>img/</code>). Options: <code>?only=cars|spin|hero|showroom</code>, <code>?id=valtor-gt</code></p>
+<p>Requires <code>python3 tools/devserver.py</code> (it saves files into <code>img/</code>). Options: <code>?only=cars|spin|hero|showroom</code>, <code>?id=jeep-grand-cherokee</code></p>
 <div id="log"></div>
 <div id="thumbs"></div>
 <script type="module">
@@ -22,7 +22,7 @@ import * as THREE from 'three';
 import { Reflector } from 'three/addons/objects/Reflector.js';
 import { buildCar, disposeCar } from '../js/car-factory.js';
 import { makeStudioEnv, makeContactShadow, frameCamera } from '../js/studio.js';
-import { INVENTORY, SPOTLIGHT } from '../js/data.js';
+import { SHOWCASE as INVENTORY, SHOWROOM, SPOTLIGHT } from '../js/data.js';
 
 const q = new URLSearchParams(location.search);
 const only = q.get('only');
@@ -57,6 +57,8 @@ async function snap(name, w, h, scale = 1.5, quality = 0.9, keepBg = false) {
   document.getElementById('thumbs').appendChild(img);
 }
 
+for (const v of INVENTORY) v.config = { ...v.config, color: SHOWROOM.find((m) => m.id === v.id)?.paints[0].color };
+
 function stage(cfg, attach = false) {
   const car = buildCar(cfg);
   const shadow = makeContactShadow(car, 1);
@@ -79,7 +81,7 @@ if (!only || only === 'cars') {
 }
 
 if (!only || only === 'hero') {
-  const v = INVENTORY.find((x) => x.id === 'valtor-gt');
+  const v = INVENTORY.find((x) => x.id === SPOTLIGHT.id);
   const s = stage(v.config);
   frameCamera(camera, s.car, { az: 30, el: 7, fov: 17, vpad: 1.12 }, 1800 / 1000, 1.07);
   await snap('img/hero-classic.webp', 1800, 1000, 1.25, 0.92);
@@ -105,7 +107,7 @@ if (!only || only === 'spin') {
 }
 
 if (!only || only === 'showroom') {
-  // a dark gallery shot with three cars on a mirror floor
+  // a dark gallery shot with the display vehicle, three times, on a mirror floor
   const prevEnv = scene.environment;
   renderer.toneMappingExposure = 1.0;
   scene.background = new THREE.Color(0x07080b);
@@ -116,9 +118,9 @@ if (!only || only === 'showroom') {
   veil.rotation.x = -Math.PI / 2; veil.position.y = 0.001;
   scene.add(mirror, veil);
   const picks = [
-    { id: 'lumen-aero', pos: [-5.0, 0, -2.6], rot: -0.35 },
-    { id: 'valtor-spectre', pos: [0, 0, 0.2], rot: -0.6 },
-    { id: 'halden-crestline', pos: [5.2, 0, -2.8], rot: -0.85 },
+    { id: SPOTLIGHT.id, pos: [-5.4, 0, -3.0], rot: -0.35 },
+    { id: SPOTLIGHT.id, pos: [0, 0, 0.2], rot: -0.6 },
+    { id: SPOTLIGHT.id, pos: [5.4, 0, -3.0], rot: -0.85 },
   ];
   const staged = picks.map((p) => {
     const v = INVENTORY.find((x) => x.id === p.id);

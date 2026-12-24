@@ -364,6 +364,10 @@ input[type='range']:active::-webkit-slider-thumb { transform: scale(1.15); }
 .model-tabs button { height: 40px; padding: 0 14px; border-radius: 10px; font-size: 12.5px; font-weight: 700; color: var(--muted); transition: all 0.25s; white-space: nowrap; }
 .model-tabs button:hover { color: var(--text); }
 .model-tabs button[aria-selected='true'] { background: rgba(255, 255, 255, 0.1); color: var(--text); box-shadow: inset 0 0 0 1px var(--line-2); }
+/* one vehicle on display: no model tabs */
+.model-tabs[hidden] { display: none; }
+.configurator.is-single { grid-template-columns: auto minmax(0, 1fr) auto; padding-left: 22px; }
+.configurator.is-single .cfg-stats { display: none; } /* it would cover the car's front; the 360° section has the figures */
 .cfg-make { font-size: 10.5px; letter-spacing: 0.24em; text-transform: uppercase; color: var(--muted); font-weight: 700; white-space: nowrap; }
 .cfg-name { font-family: var(--font-display); font-weight: 600; font-size: 20px; letter-spacing: -0.01em; margin-top: 3px; white-space: nowrap; }
 .cfg-price small { display: block; font-size: 10.5px; color: var(--muted); letter-spacing: 0.14em; text-transform: uppercase; font-weight: 700; }
@@ -639,17 +643,6 @@ input[type='range']:active::-webkit-slider-thumb { transform: scale(1.15); }
 .feature h3 { font-size: 19px; font-weight: 700; margin-top: 22px; }
 .feature p { color: var(--muted); font-size: 15px; }
 
-/* ---------------------------------------------------------------- reviews */
-.review-grid { display: grid; grid-template-columns: repeat(3, 1fr); gap: 18px; }
-.review { margin: 0; padding: 28px; display: flex; flex-direction: column; gap: 18px; }
-.stars { color: #ffc23d; letter-spacing: 3px; }
-.review blockquote { margin: 0; font-size: 17px; line-height: 1.55; color: var(--text); flex: 1; }
-.review figcaption { display: flex; align-items: center; gap: 12px; }
-.review figcaption b { display: block; }
-.review figcaption small { color: var(--muted); font-weight: 600; }
-.avatar { width: 44px; height: 44px; border-radius: 50%; display: grid; place-items: center; font-weight: 800; font-size: 14px; background: var(--grad); color: #fff; }
-[data-view='classic'] .avatar { background: var(--accent-2); }
-
 /* ---------------------------------------------------------------- visit */
 .visit-grid { display: grid; grid-template-columns: 1fr 1.15fr; gap: 22px; align-items: start; }
 .visit-info { overflow: hidden; }
@@ -824,7 +817,6 @@ select[aria-invalid='true'], textarea[aria-invalid='true'] { border-color: #ff5d
   .spot-copy { order: 2; }
   .spot-specs { margin-top: 18px; }
   .spot-actions { margin-top: 20px; }
-  .review-grid { grid-template-columns: 1fr; }
   .footer-grid { grid-template-columns: 1fr 1fr; }
   .m-grid { grid-template-columns: 1fr; }
   .m-info { padding: 6px 22px 24px; }
@@ -859,6 +851,7 @@ select[aria-invalid='true'], textarea[aria-invalid='true'] { border-color: #ff5d
   .hero-copy .eyebrow { font-size: 10px; padding: 6px 12px 6px 10px; }
   .hero-badges { display: none; }
   .configurator { position: relative; inset: auto; margin: 44vh var(--gutter) 28px; margin: 44svh var(--gutter) 28px; grid-template-columns: 1fr auto; padding: 14px; }
+  .configurator.is-single { grid-template-columns: 1fr auto; padding: 16px; }
   .model-tabs { overflow-x: auto; scrollbar-width: none; }
   .model-tabs button { padding: 0 10px; }
   .cfg-paint { grid-column: 1 / -1; }

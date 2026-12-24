@@ -1,6 +1,6 @@
 # Premier Line Motors — sitio de dealer y administración
 
-El sitio conserva la estructura original de Novara: vistas inmersiva y clásica, showroom 3D, catálogo, filtros, fotografías, detalle y calculadora. El catálogo comercial ahora se obtiene de Neon; los modelos conceptuales del showroom conservan sus recursos originales.
+El sitio conserva la estructura original de Novara: vistas inmersiva y clásica, showroom 3D, catálogo, filtros, fotografías, detalle y calculadora. El catálogo comercial ahora se obtiene de Neon; el showroom 3D exhibe un vehículo real del concesionario.
 
 ## Panel `/admin/`
 
@@ -178,7 +178,9 @@ La clave de sesión permite actuar en Omnicanal como cualquier agente: va solo c
 
 Los 12 vehículos originales y sus 36 fotos fueron importados con marca **Demo**, por solicitud del propietario. El 19 de noviembre de 2026 se **archivaron** (stock `NV…`): ya no se publican ni los ve Leo ni Omnicanal, y conservan sus fotos y su historial en el panel (filtro *Archivado*). Se pueden volver a publicar cambiando su estado. Mientras tengan la marca Demo no pueden registrar ventas ni reservas.
 
-Con solo unidades reales, las tarjetas de carrocería, los filtros y el buscador de la portada muestran únicamente las carrocerías que tienen unidades, cada tarjeta con la foto de una unidad real, y la franja de marcas de la vista clásica sale del inventario. Siguen siendo de prototipo la maqueta 3D de la portada (Valtor, Lumen, Kestrel), el giro 360° del Valtor Spectre y las reseñas. Los vehículos, cifras y reseñas del prototipo no son evidencia de operaciones reales. Los textos del prototipo pueden editarse desde Página web.
+Con solo unidades reales, las tarjetas de carrocería, los filtros y el buscador de la portada muestran únicamente las carrocerías que tienen unidades, cada tarjeta con la foto de una unidad real, y la franja de marcas de la vista clásica sale del inventario. El showroom 3D de la portada, el giro 360° y la imagen de la vista clásica muestran el **Jeep Grand Cherokee Limited 4x4 2020** del concesionario (stock `PL-297549`), modelado en `js/car-grand-cherokee.js` a partir de sus fotos. Está *En exhibición*, sin precio; el botón abre su ficha del inventario y, si la unidad se vende o se retira, lleva al catálogo. Se configura en `js/data.js` (`SHOWCASE`, `SHOWROOM`). Tras cambiar el modelo se regeneran las imágenes con `python3 tools/devserver.py` y `http://localhost:5179/tools/render.html?only=spin` (también `hero` y `showroom`).
+
+Las reseñas de prototipo se quitaron de la página: no eran de clientes reales. Los textos del prototipo pueden editarse desde Página web.
 
 ## Acceso inicial
 

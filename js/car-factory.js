@@ -1,7 +1,9 @@
-// Procedural 3D vehicles — every car on the site is generated from code (no external models).
+// Procedural 3D vehicles, generated from code (no external models). The one the site shows is the
+// dealership's Jeep Grand Cherokee (car-grand-cherokee.js); the rest are generic body types.
 // Bodies are lofted cross-sections (super-ellipses) driven by side/plan profiles, with wheel
 // arches carved out, a glass greenhouse, lights, wheels and per-type extras.
 import * as THREE from 'three';
+import { GRAND_CHEROKEE, grandCherokeeRim } from './car-grand-cherokee.js';
 
 const sgnpow = (v, p) => Math.sign(v) * Math.pow(Math.abs(v), p);
 const clamp = (v, a, b) => Math.min(b, Math.max(a, v));
@@ -24,6 +26,7 @@ function profile(points) {
 
 // Units: meters. Car faces +X, Y up, ground at y = 0, centered on the origin.
 export const BODY_TYPES = {
+  grandCherokee: GRAND_CHEROKEE,
   coupe: {
     doors: [0.42, -0.62], handles: [-0.48],
     L: 4.55, r: 0.34, tireW: 0.275, rimRatio: 0.74, fx: 1.38, rx: -1.32,
@@ -306,7 +309,7 @@ function buildBodyMesh(B, M, spec) {
     // vertical walls of the wheel wells are liner, not paint
     if (q.filter((v) => clampedA[v]).length >= 2 && Math.abs(nx) > 0.45) return 'tunnel';
     if (tl && tl.block && nx < -0.45 && y > s0.yw - s0.hd * 0.1 && y < s0.yw + s0.hu * 0.75 && z > s0.hw * 0.66) return 'tailHousing';
-    if (yn < spec.rocker) return 'trim';
+    if (spec.trimY ? y < spec.trimY : yn < spec.rocker) return 'trim';
     return 'paint';
   };
   const buckets = {};
@@ -398,6 +401,7 @@ function buildCabinMesh(C, M, spec) {
       const yn = Math.min(yns[a], yns[b], yns[c], yns[d]);
       let m = 'glass';
       if (yn < 0) m = 'trim';
+      else if (cab.solid) m = 'paint'; // the windows are laid on top by the spec's details
       else if (yn >= roofY && x < cab.roofBand[0] && x > cab.roofBand[1]) m = 'roof';
       else if (yn < roofY) for (const pl of cab.pillars) if (x > pl.x0 && x < pl.x1) m = pl.mat;
       (buckets[m] ||= []).push(a, b, c, b, d, c);
@@ -467,7 +471,7 @@ function buildWheel(spec, M, style) {
   disc.position.z = w * 0.02;
   spin.add(disc);
   const faceZ = hw - 0.055;
-  const rim = new THREE.Mesh(rimGeometry(Ri, style), M.rim);
+  const rim = style === 'grandCherokee' ? grandCherokeeRim(Ri, M) : new THREE.Mesh(rimGeometry(Ri, style), M.rim);
   rim.position.z = faceZ - 0.04;
   spin.add(rim);
   const lip = new THREE.Mesh(new THREE.TorusGeometry(Ri * 0.985, 0.011, 8, 72), M.rim);
@@ -697,13 +701,13 @@ export function buildCar(opts = {}) {
     const mat = (gi === 0 && opts.grille === 'chrome') || gr.mat === 'chromeGrille' ? M.grilleChrome : M.grilleMesh;
     car.add(facePatch(B, true, gr.y[0], gr.y[1], gr.w, mat, gr.round || 3.4));
   });
-  {
+  if (!spec.details) {
     // rear diffuser panel
     const sr = B.section(-B.hL + 0.25);
     const yb = sr.yw - sr.hd;
     car.add(facePatch(B, false, yb + 0.07, yb + 0.07 + Math.min(0.16, sr.hd * 0.55), sr.hw * 0.72, M.trim, 4));
   }
-  if (spec.grilles && !spec.ev && !opts.noGrille) {
+  if (spec.grilles?.length && !spec.ev && !opts.noGrille) {
     const g0 = spec.grilles[0];
     const fp = facePoint(B, true, (g0.y[0] + g0.y[1]) / 2, 0);
     if (fp) {
@@ -747,14 +751,14 @@ export function buildCar(opts = {}) {
   // window trim line
   const trimMat = spec.chromeTrim || opts.chromeTrim ? M.chrome : M.gloss;
   const belt = C.rings.filter((_, i) => i % 3 === 0).map((r) => new THREE.Vector3(r.x, r.yb + 0.004, r.zb + 0.004));
-  if (belt.length > 3) {
+  if (belt.length > 3 && !spec.noBelt) {
     const m = tube(belt, 0.009, trimMat, 120);
     car.add(m, mirrored(m));
   }
 
   // mirrors
   const mr = C.rings.find((r) => r.x < spec.cabin.x0 - 0.22) || C.rings[5];
-  for (const sgn of [1, -1]) {
+  for (const sgn of spec.noMirrors ? [] : [1, -1]) {
     const shell = new THREE.Mesh(new THREE.SphereGeometry(1, 28, 18), M.paint);
     shell.scale.set(0.075, 0.048, 0.105);
     shell.position.set(mr.x - 0.03, mr.yb + 0.075, sgn * (mr.zb + 0.12));
@@ -821,11 +825,11 @@ export function buildCar(opts = {}) {
           C.point(ring, th, p);
           if (p.z >= ring.zb * 0.48) { best = p.clone(); break; }
         }
-        if (best) pts.push(new THREE.Vector3(best.x, best.y + 0.05, sgn * best.z));
+        if (best) pts.push(new THREE.Vector3(best.x, best.y + (spec.railLift ?? 0.05), sgn * best.z));
       }
       if (pts.length > 4) {
         const sampled = pts.filter((_, i) => i % 4 === 0);
-        car.add(new THREE.Mesh(new THREE.TubeGeometry(new THREE.CatmullRomCurve3(sampled), 80, 0.018, 8, false), M.gloss));
+        car.add(new THREE.Mesh(new THREE.TubeGeometry(new THREE.CatmullRomCurve3(sampled), 80, 0.018, 8, false), spec.railLift ? M.rim : M.gloss));
       }
     }
   }
@@ -845,6 +849,8 @@ export function buildCar(opts = {}) {
     seam2.position.set(-B.hL + 0.02, top - 0.03, 0);
     car.add(seam2);
   }
+
+  spec.details?.({ car, B, C, M, spec, tube });
 
   car.traverse((o) => { if (o.isMesh) { o.castShadow = true; o.receiveShadow = false; } });
   car.userData = {
