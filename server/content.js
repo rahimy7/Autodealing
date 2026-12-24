@@ -4,7 +4,6 @@ export const CONTENT_KEYS = [
   "hero.t2",
   "hero.lead",
   "hero.b1",
-  "hero.b2",
   "hero.b3",
   "hc.kicker",
   "hc.title",
